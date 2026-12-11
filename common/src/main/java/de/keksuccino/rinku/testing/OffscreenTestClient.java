@@ -1,0 +1,46 @@
+package de.keksuccino.rinku.testing;
+
+import com.mojang.logging.LogUtils;
+import de.keksuccino.rinku.platform.Services;
+import org.lwjgl.sdl.SDLHints;
+import org.slf4j.Logger;
+
+/**
+ * Dev-only launch mode for automated in-game tests, documented in TESTING_GUIDELINES.md in the project root.<br>
+ * When the {@value #ENV_VARIABLE} environment variable is "true" in a development environment, the game window stays hidden
+ * and without focus, so test clients never show up on screen or take focus away from the user.
+ * The game also never moves or locks the real mouse cursor in this mode (see MixinInputConstants), and browsers play no audio.<br><br>
+ *
+ * Minecraft creates its window hidden and shows it once the game is set up (see MixinWindow, and MixinEarlyWindowHandoff on NeoForge),
+ * so the mode only has to skip showing it. It also keeps the window out of fullscreen, because SDL shows fullscreen windows.
+ * Its hooks run before Minecraft creates the window, so this class must not touch any game state.
+ */
+public final class OffscreenTestClient {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    public static final String ENV_VARIABLE = "RINKU_TEST_OFFSCREEN";
+    // Checks the environment variable first, so normal launches never load the platform services this early
+    private static final boolean ENABLED = "true".equalsIgnoreCase(System.getenv(ENV_VARIABLE)) && Services.PLATFORM.isDevelopmentEnvironment();
+
+    static {
+        if (ENABLED) LOGGER.info("[RINKU] Off-screen test client mode is active! The game window stays hidden and unfocused.");
+    }
+
+    private OffscreenTestClient() {
+    }
+
+    public static boolean isEnabled() {
+        return ENABLED;
+    }
+
+    /**
+     * Has to get called right before SDL gets initialized.<br>
+     * Running as macOS background app keeps SDL from activating the game, so it also gets no Dock icon.
+     */
+    public static void prepareBackendInit() {
+        if (!ENABLED) return;
+        SDLHints.SDL_SetHint(SDLHints.SDL_HINT_MAC_BACKGROUND_APP, "1");
+    }
+
+}

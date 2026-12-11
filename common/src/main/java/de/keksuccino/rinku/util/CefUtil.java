@@ -3,6 +3,7 @@ package de.keksuccino.rinku.util;
 import de.keksuccino.rinku.OSPlatform;
 import de.keksuccino.rinku.Rinku;
 import de.keksuccino.rinku.RinkuSettings;
+import de.keksuccino.rinku.testing.OffscreenTestClient;
 import com.mojang.blaze3d.systems.RenderSystem;
 import org.cef.CefApp;
 import org.cef.CefClient;
@@ -117,6 +118,10 @@ public final class CefUtil {
         if (settings.isEnableWidevineCdm()) {
             cefSwitchesList.add("--enable-widevine-cdm");
         }
+        // Chromium plays audio on its own, without Minecraft's sound engine, so off-screen test clients mute it here.
+        if (OffscreenTestClient.isEnabled()) {
+            cefSwitchesList.add("--mute-audio");
+        }
         String[] cefSwitches = cefSwitchesList.toArray(String[]::new);
 
         if (!CefApp.startup(cefSwitches)) {
@@ -214,6 +219,11 @@ public final class CefUtil {
     }
 
     private static Path resolvePersistentCefCachePath() {
+        // Off-screen test clients keep their browser data in their own game directory. Tests must never touch the browser profile
+        // of the user, and Chromium lets only one process at a time use a profile, so a running game of the user would block it.
+        if (OffscreenTestClient.isEnabled()) {
+            return GameDirectoryUtils.getGameDirectory().toPath().resolve("rinku-test-cef-cache");
+        }
         return resolvePersistentDataRoot().resolve("cef-cache");
     }
 

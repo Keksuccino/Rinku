@@ -9,7 +9,10 @@
     "MixinClientPackSource",
     "MixinGui",
     "MixinMinecraft",
-    "MixinGameRenderer"
+    "MixinGameRenderer",
+    "MixinInputConstants",
+    "MixinRenderSystem",
+    "MixinWindow"
   ],
   "injectors": {
     "defaultRequire": 1

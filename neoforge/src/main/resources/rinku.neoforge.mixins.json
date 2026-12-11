@@ -6,6 +6,7 @@
   "mixins": [
   ],
   "client": [
+    "MixinEarlyWindowHandoff"
   ],
   "injectors": {
     "defaultRequire": 1

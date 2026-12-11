@@ -52,7 +52,7 @@ NeoForge ships deobfuscated jars by default, so the dependency can be declared w
 
 ## Building & Modifying Rinku
 
-This branch targets Minecraft 26.4 with Java 25. Use the included Gradle 9.9.4 wrapper.
+This branch targets Minecraft 26.4 with Java 25. Use the included Gradle 9.9.4 wrapper. See `TESTING_GUIDELINES.md` for running the tests and off-screen test clients.
 
 Minecraft 26.4 uses SDL input. Forward Minecraft `KeyEvent` objects directly to `RinkuBrowser.sendKeyPress(event)` and `sendKeyRelease(event)`. The integer input methods accept Minecraft's SDL key, mouse-button, and modifier values from `InputConstants`. The optional `scanCode` argument is an OS-native code; pass `0` to let JCEF resolve it, since SDL scancodes are not OS-native codes. Call `setFocus(true)` when the browser gains focus and `setFocus(false)` when it loses focus so Minecraft can deliver committed text to the correct input owner. While the browser has keyboard focus, also return `true` from your screen's `isInputCaptured()`, like vanilla does for a focused `EditBox`. Otherwise Minecraft treats arrow keys, Space and Enter as keyboard navigation and hides the mouse cursor, and other key presses can trigger the global Friends key mapping. Browser textures use the RenderPearl GPU API on both OpenGL and Vulkan.
 
