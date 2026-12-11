@@ -4,13 +4,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import de.keksuccino.rinku.Rinku;
 import de.keksuccino.rinku.RinkuBrowser;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
@@ -42,6 +42,7 @@ public class ExampleScreen extends Screen {
     private Button reloadButton;
     private CefDisplayHandler addressBarDisplayHandler;
     private final Set<Integer> pressedBrowserButtons = new HashSet<>();
+    private boolean browserFocused;
 
     public ExampleScreen(Component component) {
         super(component);
@@ -218,7 +219,22 @@ public class ExampleScreen extends Screen {
         String normalizedUrl = normalizeUrl(input);
         urlBox.setValue(normalizedUrl);
         browser.loadURL(normalizedUrl);
-        browser.setFocus(true);
+        setBrowserFocused(true);
+    }
+
+    private void setBrowserFocused(boolean focused) {
+        browserFocused = focused;
+        browser.setFocus(focused);
+    }
+
+    /**
+     * Minecraft treats key presses as text input while this returns true, like it does for a focused EditBox.
+     * Without it, typing into the browser could also open the Friends screen through its key mapping, and Minecraft would
+     * hide the cursor for keyboard navigation whenever the user presses arrow keys, Space or Enter in the browser.
+     */
+    @Override
+    public boolean isInputCaptured() {
+        return browserFocused || super.isInputCaptured();
     }
 
     private String normalizeUrl(String input) {
@@ -229,8 +245,8 @@ public class ExampleScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partial);
+    public void extractRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
+        super.extractRenderState(guiGraphics);
         renderLoadingIndicator(guiGraphics);
         
         // Check if the browser texture is ready for rendering
@@ -251,7 +267,7 @@ public class ExampleScreen extends Screen {
         int frameRenderWidth = getBrowserWidth();
         int frameRenderHeight = getBrowserHeight();
         guiGraphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 textureLocation,
                 getBrowserX(),
                 getBrowserY(),
@@ -290,7 +306,7 @@ public class ExampleScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         boolean handled = super.mouseClicked(event, isDoubleClick);
         if (handled) {
-            browser.setFocus(false);
+            setBrowserFocused(false);
             return true;
         }
 
@@ -299,7 +315,7 @@ public class ExampleScreen extends Screen {
         }
 
         setFocused(null);
-        browser.setFocus(true);
+        setBrowserFocused(true);
         browser.sendMousePress(mouseX(event.x()), mouseY(event.y()), event.button());
         pressedBrowserButtons.add(event.button());
         return true;
@@ -347,7 +363,7 @@ public class ExampleScreen extends Screen {
         if (urlBox != null && urlBox.isFocused() && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
             navigateFromUrlField();
             setFocused(null);
-            browser.setFocus(true);
+            setBrowserFocused(true);
             return true;
         }
 
@@ -360,7 +376,7 @@ public class ExampleScreen extends Screen {
         }
 
         browser.sendKeyPress(event);
-        browser.setFocus(true);
+        setBrowserFocused(true);
         return true;
     }
 
@@ -375,7 +391,7 @@ public class ExampleScreen extends Screen {
         }
 
         browser.sendKeyRelease(event);
-        browser.setFocus(true);
+        setBrowserFocused(true);
         return true;
     }
 
@@ -391,7 +407,7 @@ public class ExampleScreen extends Screen {
 
         if (event.codepoint() == (char) 0) return false;
         browser.sendKeyTyped((char) event.codepoint(), 0);
-        browser.setFocus(true);
+        setBrowserFocused(true);
         return true;
     }
 

@@ -25,15 +25,25 @@ final class SdlBrowserCursorBackend implements BrowserCursorController.CursorBac
     }
 
     @Override
+    public boolean isCursorHiddenForKeyboardInput() {
+        // MouseHandler#onInputTypeChanged hides the cursor exactly while the last input type is a keyboard one.
+        return Minecraft.getInstance().getLastInputType().isKeyboard();
+    }
+
+    @Override
     public void hideCursor() {
         SDLMouse.SDL_HideCursor();
     }
 
     @Override
-    public void showCursor(CefCursorType cursorType) {
+    public void selectCursor(CefCursorType cursorType) {
         int shape = systemCursor(cursorType);
         long cursor = cursors.computeIfAbsent(shape, SDLMouse::SDL_CreateSystemCursor);
         SDLMouse.SDL_SetCursor(cursor == 0L ? SDLMouse.SDL_GetDefaultCursor() : cursor);
+    }
+
+    @Override
+    public void showCursor() {
         SDLMouse.SDL_ShowCursor();
     }
 

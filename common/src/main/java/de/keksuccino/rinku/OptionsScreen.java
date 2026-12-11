@@ -4,6 +4,7 @@ import de.keksuccino.rinku.binarydownload.RinkuDownloader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -21,7 +22,6 @@ import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -86,7 +86,7 @@ public class OptionsScreen extends Screen {
         OptionsTab browserTab = this.buildBrowserTab();
         OptionsTab downloadsTab = this.buildDownloadsTab();
         OptionsTab advancedTab = this.buildAdvancedTab();
-        this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width).addTabs(browserTab, downloadsTab, advancedTab).build();
+        this.tabNavigationBar = MenuTabBar.builder(this.tabManager, this.width).addTab(browserTab.title(), browserTab).addTab(downloadsTab.title(), downloadsTab).addTab(advancedTab.title(), advancedTab).build();
         this.addRenderableWidget(this.tabNavigationBar);
 
         this.layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, ignored -> this.onClose()).width(150).build());
@@ -313,14 +313,14 @@ public class OptionsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - this.layout.getFooterHeight(), 0.0F, 0.0F, this.width, 2, 32, 2);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, Screen.FOOTER_SEPARATOR, 0, this.height - this.layout.getFooterHeight(), 0.0F, 0.0F, this.width, 2, 32, 2);
     }
 
     @Override
     protected void extractMenuBackground(GuiGraphicsExtractor graphics) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
+        graphics.blit(GuiPipeline.TEXTURED, TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16);
         this.extractMenuBackground(graphics, 0, this.layout.getHeaderHeight(), this.width, this.height);
     }
 
@@ -393,7 +393,7 @@ public class OptionsScreen extends Screen {
             this.title = title;
             this.optionsLayout = LinearLayout.vertical().spacing(OPTION_ROW_ADVANCE - BUTTON_HEIGHT);
             this.optionsLayout.defaultCellSetting().alignHorizontallyCenter();
-            this.scrollableLayout = new ScrollableLayout(OptionsScreen.this.minecraft, this.optionsLayout, BUTTON_HEIGHT, ScrollableLayout.ReserveStrategy.BOTH);
+            this.scrollableLayout = new ScrollableLayout(OptionsScreen.this.minecraft, this.optionsLayout, BUTTON_HEIGHT);
             this.scrollableLayout.setScrollbarSpacing(2);
         }
 
@@ -405,14 +405,8 @@ public class OptionsScreen extends Screen {
             this.optionsLayout.addChild(child, settings);
         }
 
-        @Override
-        public Component getTabTitle() {
+        private Component title() {
             return this.title;
-        }
-
-        @Override
-        public Component getTabExtraNarration() {
-            return Component.empty();
         }
 
         @Override

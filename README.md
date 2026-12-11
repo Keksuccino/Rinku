@@ -30,11 +30,11 @@ repositories {
 }
 
 dependencies {
-    implementation "de.keksuccino:rinku-fabric:3.0.4-26.3"
+    implementation "de.keksuccino:rinku-fabric:3.0.5-26.4"
 }
 ```
 
-Use a published Rinku version for your target Minecraft version. The coordinates above describe this branch's target artifact and become available after publication. Minecraft 26.3 uses unobfuscated Loom, so use `implementation` to make Rinku available in development.
+Use a published Rinku version for your target Minecraft version. The coordinates above describe this branch's target artifact and become available after publication. Minecraft 26.4 uses unobfuscated Loom, so use `implementation` to make Rinku available in development.
 
 ### NeoForge
 
@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation "de.keksuccino:rinku-neoforge:3.0.4-26.3"
+    implementation "de.keksuccino:rinku-neoforge:3.0.5-26.4"
 }
 ```
 
@@ -52,9 +52,9 @@ NeoForge ships deobfuscated jars by default, so the dependency can be declared w
 
 ## Building & Modifying Rinku
 
-This branch targets Minecraft 26.3 with Java 25. Use the included Gradle 9.7.1 wrapper.
+This branch targets Minecraft 26.4 with Java 25. Use the included Gradle 9.9.4 wrapper.
 
-Minecraft 26.3 uses SDL input. Forward Minecraft `KeyEvent` objects directly to `RinkuBrowser.sendKeyPress(event)` and `sendKeyRelease(event)`. The integer input methods accept Minecraft's SDL key, mouse-button, and modifier values from `InputConstants`. The optional `scanCode` argument is an OS-native code; pass `0` to let JCEF resolve it, since SDL scancodes are not OS-native codes. Call `setFocus(true)` when the browser gains focus and `setFocus(false)` when it loses focus so Minecraft can deliver committed text to the correct input owner. Browser textures use the RenderPearl GPU API on both OpenGL and Vulkan.
+Minecraft 26.4 uses SDL input. Forward Minecraft `KeyEvent` objects directly to `RinkuBrowser.sendKeyPress(event)` and `sendKeyRelease(event)`. The integer input methods accept Minecraft's SDL key, mouse-button, and modifier values from `InputConstants`. The optional `scanCode` argument is an OS-native code; pass `0` to let JCEF resolve it, since SDL scancodes are not OS-native codes. Call `setFocus(true)` when the browser gains focus and `setFocus(false)` when it loses focus so Minecraft can deliver committed text to the correct input owner. While the browser has keyboard focus, also return `true` from your screen's `isInputCaptured()`, like vanilla does for a focused `EditBox`. Otherwise Minecraft treats arrow keys, Space and Enter as keyboard navigation and hides the mouse cursor, and other key presses can trigger the global Friends key mapping. Browser textures use the RenderPearl GPU API on both OpenGL and Vulkan.
 
 The build resolves the JCEF Java binary and source JARs from the `Keksuccino/jcef-rinku` GitHub release selected by `jcef_commit` in `gradle.properties`; no submodule checkout is required. When updating JCEF, select a lowercase 40-character commit that has a matching `java-cef-<commit>` release containing both `jcef-rinku.jar` and `jcef-rinku-sources.jar`. The same compiled identity selects the matching native runtime release. JCEF classes are flat-merged into Rinku binaries and the upstream source classifier is flat-merged into every Rinku sources JAR, so published metadata needs no transitive JCEF dependency and consumers still receive JCEF sources.
 

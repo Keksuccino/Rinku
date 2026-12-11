@@ -42,12 +42,6 @@ subprojects {
         canBeResolved = true
         transitive = false
     }
-    configurations.named("compileOnly") {
-        extendsFrom(jcefApi)
-    }
-    configurations.named("testCompileOnly") {
-        extendsFrom(jcefApi)
-    }
     dependencies.add(jcefApi.name, "${jcefReleaseGroup}:jcef-rinku:${jcefCommit}@jar")
     dependencies.add(jcefSources.name, "${jcefReleaseGroup}:jcef-rinku:${jcefCommit}:sources@jar")
 
@@ -56,7 +50,13 @@ subprojects {
     def jcefBinaryContents = providers.provider { zipTree(jcefBinary.singleFile) }
     def jcefSourceContents = providers.provider { zipTree(jcefSources.singleFile) }
 
+    // JCEF joins the source-set classpaths as resolved files and must never be added to the classpath configurations
+    // (for example through compileOnly). Fabric Loom resolves every module dependency of the main compile and runtime
+    // classpath configurations again to look for mod metadata. The JCEF jar comes from an Ivy repository without
+    // Gradle metadata, which only offers a legacy "default" configuration, so that lookup fails and breaks the build.
+    sourceSets.main.compileClasspath += jcefBinary
     sourceSets.main.runtimeClasspath += jcefBinary
+    sourceSets.test.compileClasspath += jcefBinary
     sourceSets.test.runtimeClasspath += jcefBinary
 
     binaryJar.configure { Jar archiveTask ->
@@ -308,7 +308,6 @@ subprojects {
                 "mod_license": mod_license,
                 "mod_authors": mod_authors,
                 "minecraft_version": minecraft_version,
-                "minecraft_version_upper_bound": minecraft_version_upper_bound,
                 "java_version": java_version,
                 "jcef_commit": jcefCommit,
                 "fabric_version": fabric_version,

@@ -1,7 +1,7 @@
 package de.keksuccino.rinku;
 
 import com.mojang.renderpearl.api.GpuFormat;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
+import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import net.minecraft.client.Minecraft;
@@ -34,7 +34,7 @@ public class RinkuRenderer {
     public void initialize() {
         // Create and register the direct texture wrapper with Minecraft's TextureManager
         directTexture = new RinkuDirectTexture();
-        Minecraft.getInstance().getTextureManager().register(textureIdentifier, directTexture);
+        Minecraft.getInstance().getTextureManager().registerProvider(textureIdentifier, directTexture.createProvider());
         textureRegistered = true;
         syncDirectTextureViewIfNeeded();
     }
@@ -67,9 +67,9 @@ public class RinkuRenderer {
     }
     
     public int getTextureID() {
-        // For compatibility, return the OpenGL ID if texture exists
-        if (texture instanceof GlTexture) {
-            return ((GlTexture) texture).glId();
+        // For compatibility, return the OpenGL ID if texture exists. The OpenGL texture class itself isn't public, but its attachment interface is.
+        if (texture instanceof FrameBufferAttachment glTexture) {
+            return glTexture.glId();
         }
         return 0;
     }
@@ -91,18 +91,17 @@ public class RinkuRenderer {
     }
 
     protected void cleanup() {
+        // Unregister from TextureManager first. It never closes the direct texture, which this renderer owns.
+        if (textureRegistered && textureIdentifier != null) {
+            Minecraft.getInstance().getTextureManager().release(textureIdentifier);
+            textureRegistered = false;
+        }
         if (directTexture != null) directTexture.close();
         if (texture != null) {
             texture.close();
             texture = null;
         }
         rgbaUploadBuffer = null;
-        
-        // Unregister from TextureManager
-        if (textureRegistered && textureIdentifier != null) {
-            Minecraft.getInstance().getTextureManager().release(textureIdentifier);
-            textureRegistered = false;
-        }
     }
 
     protected void onPaint(ByteBuffer buffer, int width, int height) {
