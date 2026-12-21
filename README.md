@@ -13,7 +13,7 @@ Rinku is a library mod for rendering a Chromium-based browser in Minecraft.
 ## Supported Platforms
 
 - Windows 10/11 (x86_64, arm64)*
-- macOS 11 or greater (Intel, Apple Silicon)
+- macOS 13 or greater (Intel, Apple Silicon)
 - GNU Linux glibc 2.31 or greater (x86_64, arm64)**
 
 **This mod will not work on Android.**
@@ -30,7 +30,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation "de.keksuccino:rinku-fabric:3.0.0-1.19.2"
+    modImplementation "de.keksuccino:rinku-fabric:3.0.4-1.19.2"
 }
 ```
 
@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation fg.deobf("de.keksuccino:rinku-forge:3.0.0-1.19.2")
+    implementation fg.deobf("de.keksuccino:rinku-forge:3.0.4-1.19.2")
 }
 ```
 
