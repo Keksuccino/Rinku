@@ -13,7 +13,7 @@ Rinku is a library mod for rendering a Chromium-based browser in Minecraft.
 ## Supported Platforms
 
 - Windows 10/11 (x86_64, arm64)*
-- macOS 11 or greater (Intel, Apple Silicon)
+- macOS 13 or greater (Intel, Apple Silicon)
 - GNU Linux glibc 2.31 or greater (x86_64, arm64)**
 
 **This mod will not work on Android.**
@@ -30,11 +30,11 @@ repositories {
 }
 
 dependencies {
-    implementation "de.keksuccino:rinku-fabric:3.0.4-26.3"
+    implementation "de.keksuccino:rinku-fabric:3.0.5-26.3"
 }
 ```
 
-Use a published Rinku version for your target Minecraft version. The coordinates above describe this branch's target artifact and become available after publication. Minecraft 26.3 uses unobfuscated Loom, so use `implementation` to make Rinku available in development.
+Replace the Rinku and Minecraft version as required. Minecraft 26.3 uses unobfuscated Loom, so use `implementation` to make Rinku available in dev.
 
 ### NeoForge
 
@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation "de.keksuccino:rinku-neoforge:3.0.4-26.3"
+    implementation "de.keksuccino:rinku-neoforge:3.0.5-26.3"
 }
 ```
 
