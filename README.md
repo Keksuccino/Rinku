@@ -13,7 +13,7 @@ Rinku 3.0.0 is a library mod for rendering a Chromium-based browser in Minecraft
 ## Supported Platforms
 
 - Windows 10/11 (x86_64, arm64)*
-- macOS 11 or greater (Intel, Apple Silicon)
+- macOS 13 or greater (Intel, Apple Silicon)
 - GNU Linux glibc 2.31 or greater (x86_64, arm64)**
 
 **This mod will not work on Android.**
@@ -30,7 +30,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation "de.keksuccino:rinku-fabric:<rinku_version>-<minecraft_version>"
+    modImplementation "de.keksuccino:rinku-fabric:3.0.4-1.21.11"
 }
 ```
 
@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation "de.keksuccino:rinku-neoforge:<rinku_version>-<minecraft_version>"
+    implementation "de.keksuccino:rinku-neoforge:3.0.4-1.21.11"
 }
 ```
 
@@ -54,7 +54,7 @@ NeoForge ships deobfuscated jars by default, so the dependency can be declared w
 
 The build resolves the JCEF Java binary and source JARs from the `Keksuccino/jcef-rinku` GitHub release selected by `jcef_commit` in `gradle.properties`; no submodule checkout is required. When updating JCEF, select a lowercase 40-character commit that has a matching `java-cef-<commit>` release containing both `jcef-rinku.jar` and `jcef-rinku-sources.jar`. The same compiled identity selects the matching native runtime release. JCEF classes are flat-merged into Rinku binaries and the upstream source classifier is flat-merged into every Rinku sources JAR, so published metadata needs no transitive JCEF dependency and consumers still receive JCEF sources.
 
-Use Java 21 for all build and run tasks. The published artifacts are `rinku-fabric:3.0.0-1.21.11` and `rinku-neoforge:3.0.0-1.21.11`.
+Use Java 21 for all build and run tasks.
 
 In-game, there is a demo browser if you press F12 after you're loaded into a world (the demo browser only exists when you're running from a development environment).
 
