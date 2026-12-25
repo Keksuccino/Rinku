@@ -8,7 +8,10 @@
   "client": [
     "MixinClientPackSource",
     "MixinMinecraft",
-    "MixinGameRenderer"
+    "MixinGameRenderer",
+    "MixinGLX",
+    "MixinInputConstants",
+    "MixinWindow"
   ],
   "injectors": {
     "defaultRequire": 1

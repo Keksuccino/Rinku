@@ -56,6 +56,8 @@ The build resolves the JCEF Java binary and source JARs from the `Keksuccino/jce
 
 In-game, there is a demo browser if you press F12 after you're loaded into a world (the demo browser only exists when you're running from a development environment).
 
+See `TESTING_GUIDELINES.md` for running the tests and off-screen test clients.
+
 ### JCEF runtime cache and checksum trust
 
 Rinku validates each downloaded runtime archive against the `.sha256` file supplied by the selected endpoint before extraction. This establishes consistency with that endpoint; it is not an independent publisher signature. Mirror policy affects where a missing runtime is downloaded from, while completed cache entries are source-agnostic.
