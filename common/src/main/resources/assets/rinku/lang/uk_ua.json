@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "Вимкнено",
   "rinku.options.validation.user_agent": "Введіть припустимий рядок User-Agent або залиште поле порожнім.",
   "rinku.options.validation.download_mirror": "Введіть припустиму HTTPS-адресу дзеркала. Для режиму «Лише налаштоване дзеркало» потрібен непорожній URL.",
-  "rinku.options.validation.integer_range": "Введіть ціле число від %s до %s."
+  "rinku.options.validation.integer_range": "Введіть ціле число від %s до %s.",
+  "rinku.file_dialog.overwrite": "Такий файл уже існує. Замінити його?"
 }

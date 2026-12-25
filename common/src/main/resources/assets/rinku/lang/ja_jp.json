@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "無効",
   "rinku.options.validation.user_agent": "有効なユーザーエージェントを入力するか、フィールドを空欄にしてください。",
   "rinku.options.validation.download_mirror": "有効な HTTPS ミラー URL を入力してください。「設定済みのみ」モードでは空でない URL が必要です。",
-  "rinku.options.validation.integer_range": "%s から %s までの整数を入力してください。"
+  "rinku.options.validation.integer_range": "%s から %s までの整数を入力してください。",
+  "rinku.file_dialog.overwrite": "このファイルはすでに存在します。置き換えますか？"
 }
