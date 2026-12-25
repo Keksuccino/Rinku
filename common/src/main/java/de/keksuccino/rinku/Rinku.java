@@ -229,7 +229,12 @@ public final class Rinku {
         closeUnusedPreloadedBrowsers();
 
         if (hadInitializedCef) {
-            CefUtil.shutdown();
+            try {
+                CefUtil.shutdown();
+            } finally {
+                // CEF ends its helpers on its own, but a failed or timed out shutdown can leave some of them running.
+                RinkuHelperProcessCleaner.terminateOwnHelpers();
+            }
         }
     }
 

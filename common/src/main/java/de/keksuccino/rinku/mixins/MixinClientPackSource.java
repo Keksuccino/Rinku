@@ -3,6 +3,7 @@ package de.keksuccino.rinku.mixins;
 import com.mojang.logging.LogUtils;
 import de.keksuccino.rinku.OSPlatform;
 import de.keksuccino.rinku.Rinku;
+import de.keksuccino.rinku.RinkuHelperProcessCleaner;
 import de.keksuccino.rinku.RinkuSettings;
 import de.keksuccino.rinku.binarydownload.RinkuDownloadListener;
 import de.keksuccino.rinku.binarydownload.RinkuDownloader;
@@ -64,6 +65,9 @@ public class MixinClientPackSource {
     @Unique
     private static void runDownloaderFlow_RINKU() {
         try {
+            // Leftover helpers of a crashed game lock the JCEF files on Windows, so this has to run before the installer.
+            RinkuHelperProcessCleaner.terminateOrphanedHelpers();
+
             String javaCefCommit = Rinku.getJavaCefCommit();
             LOGGER_RINKU.info("java-cef commit: " + javaCefCommit);
 
