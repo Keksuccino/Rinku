@@ -8,6 +8,9 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="${mod_authors}"
 logoFile="${mod_id}_logo_128x128.png"
+# Rinku is client-only, so the server list must not compare its version or require it on both sides.
+# Don't use IGNORE_ALL_VERSION for this: Forge would still show servers with Rinku as incompatible to players without it.
+displayTest="IGNORE_SERVER_VERSION"
 description='''${mod_description}'''
 
 [[dependencies.${mod_id}]]
