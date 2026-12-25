@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "禁用",
   "rinku.options.validation.user_agent": "请输入有效的用户代理，或将该字段留空。",
   "rinku.options.validation.download_mirror": "请输入有效的 HTTPS 镜像 URL。“仅使用已配置镜像”模式要求 URL 不能为空。",
-  "rinku.options.validation.integer_range": "请输入 %s 到 %s 之间的整数。"
+  "rinku.options.validation.integer_range": "请输入 %s 到 %s 之间的整数。",
+  "rinku.file_dialog.overwrite": "这个文件已经存在，要替换它吗？"
 }
