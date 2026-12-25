@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "ปิดใช้งาน",
   "rinku.options.validation.user_agent": "ป้อน user agent ที่ถูกต้องหรือเว้นช่องนี้ว่างไว้",
   "rinku.options.validation.download_mirror": "ป้อน URL มิเรอร์ HTTPS ที่ถูกต้อง โหมด “ที่กำหนดค่าไว้เท่านั้น” ต้องใช้ URL ที่ไม่ว่างเปล่า",
-  "rinku.options.validation.integer_range": "ป้อนจำนวนเต็มตั้งแต่ %s ถึง %s"
+  "rinku.options.validation.integer_range": "ป้อนจำนวนเต็มตั้งแต่ %s ถึง %s",
+  "rinku.file_dialog.overwrite": "มีไฟล์นี้อยู่แล้ว ต้องการแทนที่ไหม"
 }

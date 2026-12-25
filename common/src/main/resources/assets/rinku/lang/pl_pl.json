@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "Wyłączone",
   "rinku.options.validation.user_agent": "Wprowadź prawidłowego agenta użytkownika lub pozostaw pole puste.",
   "rinku.options.validation.download_mirror": "Wprowadź prawidłowy adres URL serwera lustrzanego HTTPS. Tryb „Tylko skonfigurowany” wymaga niepustego adresu URL.",
-  "rinku.options.validation.integer_range": "Wprowadź liczbę całkowitą od %s do %s."
+  "rinku.options.validation.integer_range": "Wprowadź liczbę całkowitą od %s do %s.",
+  "rinku.file_dialog.overwrite": "Ten plik już istnieje. Chcesz go zastąpić?"
 }
