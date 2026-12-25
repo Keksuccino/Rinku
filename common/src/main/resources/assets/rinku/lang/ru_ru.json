@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "Отключено",
   "rinku.options.validation.user_agent": "Введите допустимую строку User-Agent или оставьте поле пустым.",
   "rinku.options.validation.download_mirror": "Введите допустимый HTTPS-адрес зеркала. Для режима «Только настроенное зеркало» требуется непустой URL.",
-  "rinku.options.validation.integer_range": "Введите целое число от %s до %s."
+  "rinku.options.validation.integer_range": "Введите целое число от %s до %s.",
+  "rinku.file_dialog.overwrite": "Такой файл уже есть. Заменить его?"
 }
