@@ -8,6 +8,9 @@
   ],
   "client": [
     "MixinClientPackSource",
+    "MixinGLX",
+    "MixinInputConstants",
+    "MixinWindow",
     "MixinMinecraft",
     "MixinGameRenderer"
   ],
