@@ -1,7 +1,6 @@
 package de.keksuccino.rinku.mixins;
 
 import com.mojang.logging.LogUtils;
-import de.keksuccino.rinku.OSPlatform;
 import de.keksuccino.rinku.Rinku;
 import de.keksuccino.rinku.RinkuRenderCoordinator;
 import de.keksuccino.rinku.binarydownload.RinkuDownloadListener;
@@ -33,13 +32,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.io.IOException;
-import java.nio.file.InvalidPathException;
-import java.nio.file.Path;
-import java.util.Locale;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Mixin(Minecraft.class)
 public abstract class MixinMinecraft {
@@ -49,7 +42,6 @@ public abstract class MixinMinecraft {
     @Unique private static final AtomicBoolean RECURSION_DETECTOR_RINKU = new AtomicBoolean(false);
     @Unique private static final AtomicBoolean INITIALIZATION_SCHEDULED_RINKU = new AtomicBoolean(false);
     @Unique private static final ClientInitializationReadinessController CLIENT_INITIALIZATION_READINESS_RINKU = new ClientInitializationReadinessController();
-    @Unique private static final String JCEF_HELPER_EXECUTABLE_WINDOWS_RINKU = "jcef_helper.exe";
 
     /** @reason Loader-sensitive native UI startup must wait until client initialization reaches a stable frame. */
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
@@ -75,50 +67,6 @@ public abstract class MixinMinecraft {
     private void before_close_Rinku(CallbackInfo info) {
         RinkuRenderCoordinator.shutdownOnRenderThread();
         Rinku.shutdown();
-    }
-
-    /**
-     * Temporary workaround to address lingering JCEF processes on Windows.
-     * @author Blobanium
-     */
-    @Inject(method = "close", at = @At("TAIL"))
-    private void after_close_Rinku(CallbackInfo info) {
-
-        if (!OSPlatform.getPlatform().isWindows()) {
-            return;
-        }
-
-        Path rinkuLibrariesPath = resolveRinkuLibrariesPath_Rinku();
-        if (rinkuLibrariesPath == null) {
-            LOGGER_RINKU.warn("rinku.libraries.path is not set, skipping scoped JCEF helper cleanup.");
-            return;
-        }
-
-        AtomicInteger terminatedProcesses = new AtomicInteger(0);
-        try {
-            ProcessHandle.allProcesses().forEach(processHandle -> {
-                try {
-                    if (!shouldTerminateJcefHelper_Rinku(processHandle, rinkuLibrariesPath)) {
-                        return;
-                    }
-
-                    if (terminateProcess_Rinku(processHandle)) {
-                        terminatedProcesses.incrementAndGet();
-                        LOGGER_RINKU.warn("Terminated lingering JCEF helper process (pid={}).", processHandle.pid());
-                    }
-                } catch (Exception e) {
-                    LOGGER_RINKU.debug("Unable to inspect process {} for scoped JCEF cleanup.", processHandle.pid(), e);
-                }
-            });
-        } catch (Exception e) {
-            LOGGER_RINKU.error("Unable to enumerate processes for scoped JCEF cleanup.", e);
-            return;
-        }
-
-        if (terminatedProcesses.get() > 0) {
-            LOGGER_RINKU.warn("Terminated {} lingering JCEF helper process(es) under {}.", terminatedProcesses.get(), rinkuLibrariesPath);
-        }
-
     }
 
     @Unique
@@ -160,24 +108,6 @@ public abstract class MixinMinecraft {
     }
 
     @Unique
-    private static boolean shouldTerminateJcefHelper_Rinku(ProcessHandle processHandle, Path rinkuLibrariesPath) {
-        if (!processHandle.isAlive() || processHandle.pid() == ProcessHandle.current().pid()) {
-            return false;
-        }
-
-        if (!isJcefHelperProcess_Rinku(processHandle)) {
-            return false;
-        }
-
-        if (isExecutableInRinkuLibraries_Rinku(processHandle, rinkuLibrariesPath)) {
-            return true;
-        }
-
-        // Fallback for environments where executable path is unavailable.
-        return isDescendantOfCurrentProcess_Rinku(processHandle) && commandLineContainsLibrariesPath_Rinku(processHandle, rinkuLibrariesPath);
-    }
-
-    @Unique
     private static boolean shouldHandleScreenChange_Rinku(@Nullable Screen screen, boolean recursionValue) {
         // Mods may open screens before vanilla's initial screen. Recursive replacement is safe only while vanilla is
         // moving through a known startup, world-creation, or connection screen that must wait for Rinku.
@@ -197,96 +127,4 @@ public abstract class MixinMinecraft {
                 || screen instanceof CreateFlatWorldScreen
                 || screen instanceof CreateBuffetWorldScreen;
     }
-
-    @Unique
-    private static boolean terminateProcess_Rinku(ProcessHandle processHandle) {
-        if (!processHandle.isAlive()) {
-            return false;
-        }
-
-        if (processHandle.destroy()) {
-            return true;
-        }
-
-        return processHandle.isAlive() && processHandle.destroyForcibly();
-    }
-
-    @Unique
-    private static boolean isJcefHelperProcess_Rinku(ProcessHandle processHandle) {
-        if (processHandle.info().command().map(MixinMinecraft::isJcefHelperExecutableName_Rinku).orElse(false)) {
-            return true;
-        }
-
-        return processHandle.info().commandLine()
-                .map(commandLine -> commandLine.toLowerCase(Locale.ROOT).contains(JCEF_HELPER_EXECUTABLE_WINDOWS_RINKU))
-                .orElse(false);
-    }
-
-    @Unique
-    private static boolean isJcefHelperExecutableName_Rinku(String command) {
-        int lastSeparatorIndex = Math.max(command.lastIndexOf('/'), command.lastIndexOf('\\'));
-        String executableName = lastSeparatorIndex >= 0 ? command.substring(lastSeparatorIndex + 1) : command;
-        return executableName.equalsIgnoreCase(JCEF_HELPER_EXECUTABLE_WINDOWS_RINKU);
-    }
-
-    @Unique
-    private static boolean isExecutableInRinkuLibraries_Rinku(ProcessHandle processHandle, Path rinkuLibrariesPath) {
-        Optional<String> command = processHandle.info().command();
-        if (command.isEmpty()) {
-            return false;
-        }
-
-        try {
-            Path commandPath = Path.of(command.get()).normalize();
-            if (!commandPath.isAbsolute()) {
-                return false;
-            }
-            return commandPath.startsWith(rinkuLibrariesPath);
-        } catch (InvalidPathException ignored) {
-            return false;
-        }
-    }
-
-    @Unique
-    private static boolean commandLineContainsLibrariesPath_Rinku(ProcessHandle processHandle, Path rinkuLibrariesPath) {
-        String librariesPath = rinkuLibrariesPath.toString().toLowerCase(Locale.ROOT);
-        return processHandle.info().commandLine()
-                .map(commandLine -> commandLine.toLowerCase(Locale.ROOT).contains(librariesPath))
-                .orElse(false);
-    }
-
-    @Unique
-    private static boolean isDescendantOfCurrentProcess_Rinku(ProcessHandle processHandle) {
-        long currentPid = ProcessHandle.current().pid();
-
-        Optional<ProcessHandle> currentParent = processHandle.parent();
-        while (currentParent.isPresent()) {
-            ProcessHandle parent = currentParent.get();
-            if (parent.pid() == currentPid) {
-                return true;
-            }
-            currentParent = parent.parent();
-        }
-
-        return false;
-    }
-
-    @Unique
-    private static @Nullable Path resolveRinkuLibrariesPath_Rinku() {
-        String configuredPath = System.getProperty("rinku.libraries.path");
-        if (configuredPath == null || configuredPath.isBlank()) {
-            return null;
-        }
-
-        try {
-            return Path.of(configuredPath).toRealPath().normalize();
-        } catch (IOException | InvalidPathException e) {
-            try {
-                return Path.of(configuredPath).toAbsolutePath().normalize();
-            } catch (InvalidPathException ignored) {
-                return null;
-            }
-        }
-    }
-
 }
