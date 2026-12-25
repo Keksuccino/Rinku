@@ -1,6 +1,7 @@
 # Minecraft 26.4 Overview
 
 What changed from Minecraft 26.3 to 26.4 for mod code, and what to use now instead of the 26.3 way.
+This project targets the 26.4.1 hotfix. Everything here applies to it too, see [Minecraft 26.4.1](#minecraft-2641) for its few differences.
 It focuses on the areas Keksuccino's mods use most (rendering, textures, GUI, input, window, sound, build setup).
 It is no complete changelog: about 2200 of 7500 Minecraft source files changed.
 
@@ -9,15 +10,15 @@ Diff them against `.MINECRAFT_SOURCES/26.3/` to check anything that isn't covere
 
 ## Build setup
 
-| | 26.3 | 26.4 |
+| | 26.3 | 26.4.1 |
 | --- | --- | --- |
-| Minecraft | `26.3` | `26.4` (Java 25, like 26.3) |
+| Minecraft | `26.3` | `26.4.1` (Java 25, like 26.3) |
 | Gradle | 9.7.1 | 9.9.4 (Loom 1.20 needs at least 9.9) |
 | Fabric Loom | 1.18.2 | 1.20.1 |
 | Fabric Loader | 0.19.5 | 0.20.1 (Fabric API needs at least 0.20.0) |
-| Fabric API | 0.160.7+26.3 | 0.169.3+26.4 |
-| Mod Menu | 21.0.0-beta.1 | 22.0.0-rc.1 |
-| NeoForge | 26.3.0.4-beta | 26.4.0.19-beta |
+| Fabric API | 0.160.7+26.3 | 0.170.1+26.4.1 |
+| Mod Menu | 21.0.0-beta.1 | 22.0.0-rc.3 |
+| NeoForge | 26.3.0.4-beta | 26.4.1.5-beta |
 | FML (`loaderVersion` in `neoforge.mods.toml`) | 12 | 13 |
 | NeoGradle | 7.1.39 | 7.1.39 |
 | Mixin (`net.fabricmc:sponge-mixin`) | 0.17.3+mixin.0.8.7 | 0.17.5+mixin.0.8.7 (both loaders ship it) |
@@ -27,16 +28,26 @@ Diff them against `.MINECRAFT_SOURCES/26.3/` to check anything that isn't covere
 | Data pack format | 121.0 | 129.0 |
 
 - Fabric API removed no modules. It added `fabric-advancement-api-v1` and `fabric-mod-protocol-api-v1`.
-- NeoForge `26.4.0.21-beta` is out too (December 11). Konkrete, Melody and Rinku build against `26.4.0.19-beta`, which is the minimum NeoForge
-  version they require, because `neoforge.mods.toml` uses `neoforge_version` as the lower bound.
-- Minecraft `26.4.1` is a release candidate (`26.4.1-rc-1`, December 10), and Fabric API already has `0.169.3+26.4.1` for it.
-  Mod Menu `22.0.0-rc.1` is the only Mod Menu build for 26.4.
+- The Fabric API and NeoForge versions Rinku builds against are also the minimum versions it requires, because `fabric.mod.json` and
+  `neoforge.mods.toml` use `fabric_short_version` and `neoforge_version` as lower bounds.
 - LWJGL and JNA now come as Mojang builds (`3.4.3-mojang`, `5.19.1-mojang`). Nothing changes for mod code.
 - Loom 1.20 resolves every module dependency of the main compile and runtime classpath configurations a second time, to read mod metadata
   (usage `fabric-loom-source-mod-metadata`). Maven dependencies just get skipped there, but a jar from an Ivy repository without Gradle
   metadata (`metadataSources { artifact() }`, like Rinku's JCEF jar from GitHub releases) fails the project configuration with
   `No variants of ... match the consumer attributes`. Keep such jars out of the classpath configurations (no `compileOnly.extendsFrom(...)`)
   and add the resolved files to the source sets instead: `sourceSets.main.compileClasspath += myResolvableConfiguration` (see Rinku's root `build.gradle`).
+
+## Minecraft 26.4.1
+
+26.4.1 is a small hotfix. It has the same libraries and pack formats as 26.4, but a new network protocol version (779 instead of 778),
+so 26.4 and 26.4.1 clients and servers can't connect to each other. These are the only API differences that can matter for mods:
+
+- Debug labels for GPU objects can't be turned off anymore: `GpuDebugOptions#useLabels()` and `GameConfig.GameData#renderDebugLabels` are gone,
+  and the constructors of both classes, `VulkanInstance` and `VulkanDebug.create(...)` / `GlDebugLabel.create(...)` lost that `boolean`.
+- `VulkanDevice` returns the last Vulkan debug messages now (it always returned an empty list), through the new `VulkanDebug#getLastDebugMessages()`.
+- `ServerboundSetGameRulePacket.Entry` holds a `Holder<GameRule<?>>` (`gameRule()`) instead of a `ResourceKey` (`gameRuleKey()`),
+  and its stream codec needs a `RegistryFriendlyByteBuf`.
+- New: `Identifier.streamCodec(int maxLength)`, `Camera.MAX_FOV`.
 
 ## Textures
 
@@ -251,8 +262,8 @@ Sound instances and sound events changed:
 
 ## Sodium and Iris
 
-- Sodium `mc26.4-0.9.4` and Iris `1.12.4+26.4` are out. Their sources are in `.MINECRAFT_SOURCES/26.4/libraries`.
-  For the Fabric dev runtime: `maven.modrinth:sodium:mc26.4-0.9.4-fabric` and `maven.modrinth:iris:1.12.4+26.4-fabric`.
+- For the Fabric dev runtime: `maven.modrinth:sodium:mc26.4-0.9.4-fabric` (this build is for 26.4 and 26.4.1) and
+  `maven.modrinth:iris:1.12.5+26.4.1-fabric`. The sources of Sodium 0.9.4 and Iris 1.12.4 are in `.MINECRAFT_SOURCES/26.4/libraries`.
 - Neither mixes into `Gui`, `MouseHandler`, `KeyMapping`, `Window`, `InputConstants` or NeoForge's `EarlyWindowHandoff`.
   Both inject into `Minecraft#<init>` and `RenderSystem`, at other points than Konkrete and Melody.
   Window creation is hooked in `GlBackend#createWindow` instead (both inject at `SDL_CreateWindow`, and Sodium also redirects it).
