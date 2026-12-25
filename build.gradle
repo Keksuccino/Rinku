@@ -322,6 +322,9 @@ subprojects {
     tasks.withType(Test).configureEach {
         systemProperty "rinku.test.jcefCommit", jcefCommit
         systemProperty "rinku.test.projectDir", rootProject.projectDir.absolutePath
+        // Without headless mode, tests that load AWT or Swing could open windows and put the test JVM into the macOS Dock.
+        systemProperty "java.awt.headless", "true"
+        systemProperty "apple.awt.UIElement", "true"
     }
 
     processResources {

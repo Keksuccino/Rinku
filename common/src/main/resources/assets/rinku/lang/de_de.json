@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "Deaktiviert",
   "rinku.options.validation.user_agent": "Gültigen User-Agent eingeben oder das Feld leer lassen.",
   "rinku.options.validation.download_mirror": "Gültige HTTPS-Spiegelserver-URL eingeben. Der Modus „Nur konfigurierten verwenden“ erfordert eine nicht leere URL.",
-  "rinku.options.validation.integer_range": "Eine ganze Zahl von %s bis %s eingeben."
+  "rinku.options.validation.integer_range": "Eine ganze Zahl von %s bis %s eingeben.",
+  "rinku.file_dialog.overwrite": "Diese Datei gibt es schon. Möchtest du sie ersetzen?"
 }

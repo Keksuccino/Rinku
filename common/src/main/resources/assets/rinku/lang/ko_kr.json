@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "비활성화",
   "rinku.options.validation.user_agent": "올바른 사용자 에이전트를 입력하거나 필드를 비워 두세요.",
   "rinku.options.validation.download_mirror": "올바른 HTTPS 미러 URL을 입력하세요. '구성된 미러만' 모드에는 비어 있지 않은 URL이 필요합니다.",
-  "rinku.options.validation.integer_range": "%s에서 %s 사이의 정수를 입력하세요."
+  "rinku.options.validation.integer_range": "%s에서 %s 사이의 정수를 입력하세요.",
+  "rinku.file_dialog.overwrite": "이미 있는 파일이에요. 바꿀까요?"
 }

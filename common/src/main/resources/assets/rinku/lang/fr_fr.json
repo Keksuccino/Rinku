@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "Désactivé",
   "rinku.options.validation.user_agent": "Saisissez un agent utilisateur valide ou laissez le champ vide.",
   "rinku.options.validation.download_mirror": "Saisissez une URL de miroir HTTPS valide. Le mode « Configuré uniquement » nécessite une URL non vide.",
-  "rinku.options.validation.integer_range": "Saisissez un nombre entier compris entre %s et %s."
+  "rinku.options.validation.integer_range": "Saisissez un nombre entier compris entre %s et %s.",
+  "rinku.file_dialog.overwrite": "Ce fichier existe déjà. Tu veux le remplacer ?"
 }
