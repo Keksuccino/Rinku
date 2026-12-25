@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "Desactivado",
   "rinku.options.validation.user_agent": "Ingresa un agente de usuario válido o deja el campo en blanco.",
   "rinku.options.validation.download_mirror": "Ingresa una URL válida de servidor espejo HTTPS. El modo «Solo el configurado» requiere una URL que no esté vacía.",
-  "rinku.options.validation.integer_range": "Ingresa un número entero del %s al %s."
+  "rinku.options.validation.integer_range": "Ingresa un número entero del %s al %s.",
+  "rinku.file_dialog.overwrite": "Este archivo ya existe. ¿Quieres reemplazarlo?"
 }

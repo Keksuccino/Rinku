@@ -1,6 +1,7 @@
 package de.keksuccino.rinku;
 
 import com.mojang.logging.LogUtils;
+import de.keksuccino.rinku.filedialog.RinkuDialogHandler;
 import org.cef.CefClient;
 import org.cef.CefSettings;
 import org.cef.browser.CefBrowser;
@@ -12,6 +13,7 @@ import org.cef.callback.CefDownloadItemCallback;
 import org.cef.callback.CefMenuModel;
 import org.cef.handler.CefAudioHandler;
 import org.cef.handler.CefContextMenuHandler;
+import org.cef.handler.CefDialogHandler;
 import org.cef.handler.CefDisplayHandler;
 import org.cef.handler.CefDownloadHandler;
 import org.cef.handler.CefLoadHandler;
@@ -36,6 +38,7 @@ public class RinkuClient implements CefLoadHandler, CefContextMenuHandler, CefDi
     private final List<CefDisplayHandler> displayHandlers = new CopyOnWriteArrayList<>();
     private final List<CefAudioHandler> audioHandlers = new CopyOnWriteArrayList<>();
     private final RinkuDownloadHandlerRelay downloadHandlerRelay = new RinkuDownloadHandlerRelay();
+    private final RinkuDialogHandler dialogHandler = new RinkuDialogHandler();
 
     public RinkuClient(CefClient cefClient) {
         handle = cefClient;
@@ -44,6 +47,7 @@ public class RinkuClient implements CefLoadHandler, CefContextMenuHandler, CefDi
         cefClient.addDisplayHandler(this);
         cefClient.addAudioHandler(this);
         cefClient.addDownloadHandler(this);
+        cefClient.addDialogHandler(dialogHandler);
     }
 
     public CefClient getHandle() {
@@ -212,6 +216,14 @@ public class RinkuClient implements CefLoadHandler, CefContextMenuHandler, CefDi
     @Override
     public void onDownloadUpdated(CefBrowser browser, CefDownloadItem downloadItem, CefDownloadItemCallback callback) {
         downloadHandlerRelay.onDownloadUpdated(browser, downloadItem, callback);
+    }
+
+    /**
+     * Adds a handler for file dialogs, like the ones of file inputs and downloads. The first handler that returns
+     * {@code true} has to complete the callback. If none does, the default dialog opens.
+     */
+    public void addDialogHandler(CefDialogHandler handler) {
+        dialogHandler.addHandler(handler);
     }
 
     private static boolean shouldForwardConsoleMessageToMcLog(CefSettings.LogSeverity level) {

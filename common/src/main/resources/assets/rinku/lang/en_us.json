@@ -62,5 +62,6 @@
   "rinku.options.log_severity.disable": "Disabled",
   "rinku.options.validation.user_agent": "Enter a valid user agent or leave the field blank.",
   "rinku.options.validation.download_mirror": "Enter a valid HTTPS mirror URL. Configured-only mode requires a non-empty URL.",
-  "rinku.options.validation.integer_range": "Enter a whole number from %s to %s."
+  "rinku.options.validation.integer_range": "Enter a whole number from %s to %s.",
+  "rinku.file_dialog.overwrite": "This file already exists. Do you want to replace it?"
 }
