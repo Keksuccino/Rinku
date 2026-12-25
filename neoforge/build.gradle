@@ -41,6 +41,29 @@ test {
     exclude '**/*'
 }
 
+// Tests of the mod entrypoint. The loader's own test task is disabled, so they get their own task with a plain classpath.
+sourceSets {
+    entrypointTest {
+        runtimeClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+dependencies {
+    entrypointTestImplementation("org.junit.jupiter:junit-jupiter-api:5.10.2")
+    entrypointTestRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.2")
+    entrypointTestRuntimeOnly("org.junit.platform:junit-platform-launcher:1.10.2")
+}
+
+def entrypointTestTask = tasks.register("entrypointTest", Test) {
+    testClassesDirs = sourceSets.entrypointTest.output.classesDirs
+    classpath = sourceSets.entrypointTest.runtimeClasspath
+    useJUnitPlatform()
+}
+
+tasks.named("check").configure {
+    dependsOn(entrypointTestTask)
+}
+
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 jarJar.enable()
