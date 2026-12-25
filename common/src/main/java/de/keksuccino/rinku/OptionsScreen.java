@@ -86,6 +86,9 @@ public class OptionsScreen extends Screen {
         OptionsTab browserTab = this.buildBrowserTab();
         OptionsTab downloadsTab = this.buildDownloadsTab();
         OptionsTab advancedTab = this.buildAdvancedTab();
+        browserTab.seal();
+        downloadsTab.seal();
+        advancedTab.seal();
         this.tabNavigationBar = TabNavigationBar.builder(this.tabManager, this.width).addTabs(browserTab, downloadsTab, advancedTab).build();
         this.addRenderableWidget(this.tabNavigationBar);
 
@@ -387,21 +390,41 @@ public class OptionsScreen extends Screen {
 
         private final Component title;
         private final LinearLayout optionsLayout;
-        private final ScrollableLayout scrollableLayout;
+        @Nullable
+        private ScrollableLayout scrollableLayout;
+        private boolean sealed;
 
         private OptionsTab(Component title) {
             this.title = title;
             this.optionsLayout = LinearLayout.vertical().spacing(OPTION_ROW_ADVANCE - BUTTON_HEIGHT);
             this.optionsLayout.defaultCellSetting().alignHorizontallyCenter();
-            this.scrollableLayout = new ScrollableLayout(OptionsScreen.this.minecraft, this.optionsLayout, BUTTON_HEIGHT);
         }
 
         private void addChild(LayoutElement child) {
+            this.ensureMutable();
             this.optionsLayout.addChild(child);
         }
 
         private void addChild(LayoutElement child, Consumer<LayoutSettings> settings) {
+            this.ensureMutable();
             this.optionsLayout.addChild(child, settings);
+        }
+
+        private void seal() {
+            if (this.sealed) return;
+            this.sealed = true;
+            // 26.1.2 captures the content widget list inside ScrollableLayout's constructor. Constructing
+            // it before every option is added silently produces an empty tab even though the layout has children.
+            this.scrollableLayout = new ScrollableLayout(OptionsScreen.this.minecraft, this.optionsLayout, BUTTON_HEIGHT);
+        }
+
+        private void ensureMutable() {
+            if (this.sealed) throw new IllegalStateException("Cannot add options after the scrollable tab has been sealed.");
+        }
+
+        private ScrollableLayout getScrollableLayout() {
+            if (this.scrollableLayout == null) throw new IllegalStateException("Options tab must be sealed before it is displayed.");
+            return this.scrollableLayout;
         }
 
         @Override
@@ -417,18 +440,20 @@ public class OptionsScreen extends Screen {
         @Override
         public void visitChildren(Consumer<AbstractWidget> childrenConsumer) {
             // ScrollableLayout caches content widgets; arrange before TabManager registers the container.
-            this.scrollableLayout.arrangeElements();
-            this.scrollableLayout.visitWidgets(childrenConsumer);
+            ScrollableLayout scrollableLayout = this.getScrollableLayout();
+            scrollableLayout.arrangeElements();
+            scrollableLayout.visitWidgets(childrenConsumer);
         }
 
         @Override
         public void doLayout(ScreenRectangle screenRectangle) {
             OptionsScreen.this.updateOptionWidths();
             int topY = Math.max(screenRectangle.top() + 4, Math.min(50, screenRectangle.bottom() - BUTTON_HEIGHT));
-            this.scrollableLayout.setMinWidth(OptionsScreen.this.getButtonWidth());
-            this.scrollableLayout.arrangeElements();
-            this.scrollableLayout.setMaxHeight(Math.max(BUTTON_HEIGHT, screenRectangle.bottom() - topY));
-            this.scrollableLayout.setPosition((OptionsScreen.this.width - this.scrollableLayout.getWidth()) / 2, topY);
+            ScrollableLayout scrollableLayout = this.getScrollableLayout();
+            scrollableLayout.setMinWidth(OptionsScreen.this.getButtonWidth());
+            scrollableLayout.arrangeElements();
+            scrollableLayout.setMaxHeight(Math.max(BUTTON_HEIGHT, screenRectangle.bottom() - topY));
+            scrollableLayout.setPosition((OptionsScreen.this.width - scrollableLayout.getWidth()) / 2, topY);
         }
 
     }
