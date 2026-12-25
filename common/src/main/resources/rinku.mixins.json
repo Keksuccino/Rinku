@@ -9,6 +9,9 @@
   "client": [
     "AccessorMixinTextureManager",
     "MixinClientPackSource",
+    "MixinGLX",
+    "MixinInputConstants",
+    "MixinWindow",
     "MixinMinecraft",
     "MixinGameRenderer"
   ],

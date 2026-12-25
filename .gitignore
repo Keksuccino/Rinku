@@ -3,6 +3,7 @@
 /.idea/
 /build/
 /run_client/
+/run_client_*/
 /run_server/
 /common/.gradle/
 /common/build/
@@ -11,6 +12,7 @@
 /fabric/build/
 /fabric/logs/
 /fabric/run_client/
+/fabric/run_client_*/
 /fabric/run_server/
 /forge/.gradle/
 /forge/build/
