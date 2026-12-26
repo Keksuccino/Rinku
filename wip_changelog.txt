@@ -1,5 +1,5 @@
 
-CHANGELOG | RINKU v3.0.0
+CHANGELOG | RINKU v3.0.7
 
 - Added `RinkuClient#addDialogHandler`, so mods can handle the file dialogs of browsers themselves
 - Fixed the game crashing when opening a file picker or save dialog in a browser on Windows (#12)
