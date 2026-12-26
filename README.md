@@ -30,7 +30,7 @@ repositories {
 }
 
 dependencies {
-    implementation "de.keksuccino:rinku-fabric:3.0.5-26.3"
+    implementation "de.keksuccino:rinku-fabric:3.0.7-26.3"
 }
 ```
 
@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation "de.keksuccino:rinku-neoforge:3.0.5-26.3"
+    implementation "de.keksuccino:rinku-neoforge:3.0.7-26.3"
 }
 ```
 
