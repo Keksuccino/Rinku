@@ -1,4 +1,6 @@
 
+CHANGELOG | RINKU v3.0.0
+
 - Added `RinkuClient#addDialogHandler`, so mods can handle the file dialogs of browsers themselves
 - Fixed the game crashing when opening a file picker or save dialog in a browser on Windows (#12)
 - Fixed the game crashing when a browser gets closed while it is still being created, which also caused the startup crash with the Asteroid mod (#9)
@@ -7,3 +9,5 @@
 - Fixed dedicated servers crashing at startup when Rinku is installed on Forge or NeoForge (#16)
 - Fixed Forge showing servers as incompatible in the server list when only the server or only the player has Rinku installed (MC 1.19.2 and 1.20.1)
 - Fixed all tabs of the options screen being empty in MC 26.1.2 (#13)
+
+%changelog:end%
