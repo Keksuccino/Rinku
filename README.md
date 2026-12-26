@@ -30,7 +30,7 @@ repositories {
 }
 
 dependencies {
-    modImplementation "de.keksuccino:rinku-fabric:3.0.4-1.19.2"
+    modImplementation "de.keksuccino:rinku-fabric:3.0.7-1.19.2"
 }
 ```
 
@@ -44,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation fg.deobf("de.keksuccino:rinku-forge:3.0.4-1.19.2")
+    implementation fg.deobf("de.keksuccino:rinku-forge:3.0.7-1.19.2")
 }
 ```
 
